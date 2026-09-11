@@ -85,7 +85,7 @@ And through this, find the total score of a comment. Turn it into a percentage v
 level of the comment.
 
 ### TODO:
-- [ ] Make simple android screen with green bg.
+- [x] Make simple android screen with green bg.
 - [ ] Have states: normal and alert. Only use Koltin.
 - [ ] Add ViewModel. 
 - [ ] Build the AI deception detector with pure kotlin code as instrucred.
