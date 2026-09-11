@@ -86,7 +86,7 @@ level of the comment.
 
 ### TODO:
 - [x] Make simple android screen with green bg.
-- [ ] Have states: normal and alert. Only use Koltin.
+- [x] Have states: normal and alert. Only use Koltin.
 - [ ] Add ViewModel. 
 - [ ] Build the AI deception detector with pure kotlin code as instrucred.
 - [ ] Add Retrofit for github communications.
