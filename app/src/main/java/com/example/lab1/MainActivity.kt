@@ -8,6 +8,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Button
@@ -33,7 +34,6 @@ class MainActivity : ComponentActivity() {
             Lab1Theme {
                 MainScreen(modifier = Modifier)
 
-
             }
         }
     }
@@ -42,11 +42,21 @@ class MainActivity : ComponentActivity() {
 fun MainScreen(modifier : Modifier) {
     var isSafe by remember { mutableStateOf(true) }
 
+    /*
+    column()'s job here is to put the security screen above the button.
+     */
     Column(modifier = modifier.fillMaxSize()) {
+        /*
+        SystemsNormalScreen(modifier.weight(1f)) -> Uses the existing modifier variable from the MainScreen.
+            We are building on an existing modifier.
+        SuspiciousActivityScreen(modifier = Modifier.weight(1f)) -> Creates a brand new Modifier.
+            This new Modifier does not contain anything that was in the modifier variable above.
+
+         */
         if (isSafe) {
-            SystemsNormalScreen(modifier = Modifier.weight(1f), bgColor = Color(0xFF6dbd5c))
+            SystemsNormalScreen(modifier.weight(1f))
         } else {
-            SuspiciousActivityScreen(modifier = Modifier.weight(1f), bgColor = Color(0xFF913947))
+            SuspiciousActivityScreen(modifier = Modifier.weight(1f))
         }
 
         Button(onClick = {isSafe =!isSafe}) {
@@ -57,17 +67,31 @@ fun MainScreen(modifier : Modifier) {
 }
 
 @Composable
-fun SystemsNormalScreen(modifier: Modifier, bgColor : Color, ) {
-    Column(modifier=Modifier.background(bgColor)) {
+fun SystemsNormalScreen(modifier: Modifier) {
+
+    /*
+    Column(modifier = modifier.background(Color(0xFF6dbd5c)))
+        "For the modifier parameter of Column, give it this value."
+    Column(           modifier.background(Color(0xFF6dbd5c)))
+        ""Here is the value for the first parameter." -> which is modifier
+
+    these are exactly the same because they both give the same modifier to the Column().
+
+    If I say Column(modifier = "M"odifier.background(Color(0xFF6dbd5c)).fillMaxWidth()) with big M;
+    I am creating a new modifier, not using the old one from the parent. Therefore, the customizations that
+    were done on the parent modifier are lost and not inherited by the child.
+     */
+    Column(modifier = modifier.background(Color(0xFF6dbd5c)).fillMaxWidth()) {
 
         Text("Systems Normal.")
         Text("Temperature 21 C")
+
     }
 }
 
 @Composable
-fun SuspiciousActivityScreen(modifier: Modifier, bgColor : Color) {
-    Column(modifier = Modifier.background(bgColor)) {
+fun SuspiciousActivityScreen(modifier: Modifier) {
+    Column(modifier = modifier.background(Color(0xFF913947)).fillMaxWidth()) {
         Text("Suspicious Activity Detected.")
     }
 }
