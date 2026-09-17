@@ -22,6 +22,9 @@ class MainViewModel : ViewModel() {
     _isSafe is the modifieable version, meaning, ViewModel can do _isSafe.value = false and change
     the value.
     isSafe is the read-only version. Ui can look at it but cannot change it.
+
+    val isSafe by viewModel.isSafe.collectAsState():
+    Compose, watch viewModel.isSafe and give me its current value. If it changes, update this UI.
      */
 
     private val _isSafe = MutableStateFlow(true);
