@@ -88,7 +88,7 @@ level of the comment.
 - [x] Make simple android screen with green bg.
 - [x] Have states: normal and alert. Only use Koltin.
 - [x] Add ViewModel. 
-- [ ] Build the AI deception detector with pure kotlin code as instrucred.
+- [x] Build the AI deception detector with pure kotlin code as instrucred.
 - [ ] Add Retrofit for github communications.
 - [ ] Get oepn PR comments.
 - [ ] Connect things (?)
