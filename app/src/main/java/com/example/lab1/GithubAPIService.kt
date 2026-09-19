@@ -1,0 +1,36 @@
+package com.example.lab1
+import retrofit2.Retrofit
+import retrofit2.converter.gson.GsonConverterFactory
+import com.example.lab1.GithubAPI
+import com.example.lab1.GithubAPIService
+import com.example.lab1.IssueComment
+import com.example.lab1.PullRequest
+
+import retrofit2.create
+
+object GithubAPIService {
+
+    private val baseUrl = "https://api.github.com/"
+
+    /*
+        Retrofit.Builder() creates a Retrofit object.
+        .baseUrl() method states that all API requests start with a specific address, in our case it's "https://api.github.com/".
+        .addConverterFactory( GsonCon.. .create() ) takes the JSON object sent by github, converts it to Kotlin data classes. Although we never specify
+        which type of data class the conversion should happen to, Retrofit can apparently tell by the return type of the methods defined undder the
+        interface that we want it to implement. For example, the return type for the method that fethces pull requests is List<PullRequest>.
+
+
+        GithubAPI::class.java commands Retrofit to create an implementation of methods inside GithubAPI interface.
+
+        lazy keyword means "do not create a connection with the API until we need it." This ensures android doesn't automatically
+        create a connection as soon as this file is loaded.
+
+     */
+    val api: GithubAPI by lazy {
+        Retrofit.Builder()
+
+            .baseUrl(baseUrl).addConverterFactory(GsonConverterFactory.create()).build().create(GithubAPI::class.java);
+
+
+    }
+}
