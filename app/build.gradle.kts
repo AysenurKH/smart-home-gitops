@@ -1,7 +1,22 @@
+import java.util.Properties
+import java.io.FileInputStream
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
 }
+
+/*
+    Copy-pasted. It allows gradle to go get the token from local.prop
+ */
+val localProperties = Properties()
+val localPropertiesFile = rootProject.file("local.properties")
+
+if (localPropertiesFile.exists()) {
+    localProperties.load(FileInputStream(localPropertiesFile))
+}
+
+val githubToken = localProperties.getProperty("GITHUB_TOKEN")
 
 android {
     namespace = "com.example.lab1"
@@ -17,6 +32,12 @@ android {
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+        buildConfigField(
+            "String",
+            "GITHUB_TOKEN",
+            "\"$githubToken\""
+        )
     }
 
     buildTypes {
@@ -32,6 +53,8 @@ android {
     }
     buildFeatures {
         compose = true
+        // adding this allows us to make gradle read the ghtoken from local.properties
+        buildConfig = true
     }
 }
 
