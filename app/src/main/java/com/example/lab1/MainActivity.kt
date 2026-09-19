@@ -54,8 +54,8 @@ fun MainScreen(modifier : Modifier, viewModel: MainViewModel = viewModel()) {
             SuspiciousActivityScreen(modifier = Modifier.weight(1f))
         }
 
-        Button(onClick = {isSafe =!isSafe}) {
-            Text("Alter state")
+        Button(onClick = {viewModel.checkForOpenPullRequests()}) {
+            Text("Check github")
         }
     }
 
