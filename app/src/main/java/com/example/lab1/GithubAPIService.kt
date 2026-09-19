@@ -25,6 +25,11 @@ object GithubAPIService {
         lazy keyword means "do not create a connection with the API until we need it." This ensures android doesn't automatically
         create a connection as soon as this file is loaded.
 
+        the "api" varaible here is what is returned from the .create() method.
+        .create() method comes from Retrofit. Retrofit creates an object that impelents the GithubAPI interface and returns that object.
+        Therefore, we can do api dot iterface's methods.
+
+
      */
     val api: GithubAPI by lazy {
         Retrofit.Builder()
