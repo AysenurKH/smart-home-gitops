@@ -33,6 +33,10 @@ android {
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
+        /*
+            This creates a generated BuildConfig.GITHUB_TOKEN containing the token.
+            We use the token later on in the Request handler class.
+         */
         buildConfigField(
             "String",
             "GITHUB_TOKEN",
@@ -72,6 +76,8 @@ dependencies {
     implementation("com.squareup.retrofit2:retrofit:3.0.0")
     // to convert json sent by github to kotlin obj:
     implementation("com.squareup.retrofit2:converter-gson:3.0.0")
+    //okhttp dependency
+    implementation("com.squareup.okhttp3:okhttp:5.1.0")
     testImplementation(libs.junit)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)

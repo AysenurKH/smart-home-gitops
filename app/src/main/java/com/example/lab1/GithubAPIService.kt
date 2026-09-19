@@ -5,6 +5,7 @@ import com.example.lab1.GithubAPI
 import com.example.lab1.GithubAPIService
 import com.example.lab1.IssueComment
 import com.example.lab1.PullRequest
+import okhttp3.OkHttpClient
 
 import retrofit2.create
 
@@ -29,12 +30,16 @@ object GithubAPIService {
         .create() method comes from Retrofit. Retrofit creates an object that impelents the GithubAPI interface and returns that object.
         Therefore, we can do api dot iterface's methods.
 
-
+        client variable, creates a http client to be used during api calls.
      */
+    private val client = OkHttpClient.Builder()
+        .addInterceptor(RequestHandler()).build()
+
+
     val api: GithubAPI by lazy {
         Retrofit.Builder()
 
-            .baseUrl(baseUrl).addConverterFactory(GsonConverterFactory.create()).build().create(GithubAPI::class.java);
+            .baseUrl(baseUrl).client(client).addConverterFactory(GsonConverterFactory.create()).build().create(GithubAPI::class.java);
 
 
     }
