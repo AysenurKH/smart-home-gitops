@@ -71,7 +71,12 @@ class MainViewModel : ViewModel() {
                 isActive here is a boolean that tells whether the viewmodel is active or not.
              */
             while (isActive){
-                checkForOpenPullRequests();
+                try {
+                    checkForOpenPullRequests();
+                }catch (e: Exception){
+                    println("Network error detected: ${e.message}")
+                }
+
                 delay(30000);
             }
         }
@@ -117,19 +122,23 @@ class MainViewModel : ViewModel() {
                     suspiciousText = text;
                 }
 
-                /*
-                  Decided to say anything above 50% score will be considered suspicious AKA an attack.
-               */
-                if (highestSuspiciousnessScore >= 50) {
-                    _stateOfTheSystem.value = StateOfTheSystem(
-                        isSafe = false,
-                        suspiciousnessScore = suspiciousnessScore,
-                        textFromComment = text
-                    )
-                } else {
-                    _stateOfTheSystem.value = StateOfTheSystem();
-                }
             }
+        }
+
+        /*
+             Decided to say anything above 50% score will be considered suspicious AKA an attack.
+        */
+        if (highestSuspiciousnessScore >= 50) {
+
+            _stateOfTheSystem.value = StateOfTheSystem(
+                isSafe = false,
+                suspiciousnessScore = highestSuspiciousnessScore,
+                textFromComment = suspiciousText
+            )
+
+        } else {
+
+            _stateOfTheSystem.value = StateOfTheSystem()
         }
     }
 }
