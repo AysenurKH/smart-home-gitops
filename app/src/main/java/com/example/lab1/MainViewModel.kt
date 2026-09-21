@@ -7,6 +7,8 @@ import kotlinx.coroutines.flow.StateFlow
 import com.example.lab1.GithubRepository;
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import com.example.lab1.SuspiciousTextDetector
+import kotlinx.coroutines.withContext
 
 /*
     ViewModel comes from Android's lifecycle library.
@@ -32,9 +34,10 @@ class MainViewModel : ViewModel() {
      */
 
     private val repository = GithubRepository();
+    private val suspiciousTextDetector = SuspiciousTextDetector();
     private val _isSafe = MutableStateFlow(true);
 
-    val isSafe : StateFlow<Boolean> = _isSafe;
+    val isSafe: StateFlow<Boolean> = _isSafe;
 
     fun toggleState() {
         _isSafe.value = !_isSafe.value
@@ -55,6 +58,7 @@ class MainViewModel : ViewModel() {
         The whole point of this is to do : "Start some asynchronous work belonging to this ViewModel, and inside that work, make the network request."
      */
     fun checkForOpenPullRequests() {
+        //The coroutine runs on dispatchers io
         viewModelScope.launch(Dispatchers.IO) {
             val pullRequests = repository.getOpenPRs("AysenurKH", "smart-home-gitops")
             println("Open PRS: $pullRequests")
@@ -68,6 +72,20 @@ class MainViewModel : ViewModel() {
                 )
 
                 println("Comments for PR ${pullRequest.number}: $comments")
+
+                for (comment in comments) {
+
+                    val text = comment.body
+
+                    /*
+                       Using DispatchersDefault, this temporariliy changes to disp.Default from Disp.IO for this specific block of code.
+                       This makes sense because we use Disp.Default for CPU heavy calcs, like calculating suspiciousness score of a text.
+                    */
+                    val suspiciousnessScore = withContext(Dispatchers.Default){ suspiciousTextDetector.checkText(text)};
+
+                    println("Analyzing: $text")
+                    println("Score of suspiciousness: $suspiciousnessScore")
+                }
             }
         }
     }
