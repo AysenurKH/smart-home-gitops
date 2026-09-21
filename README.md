@@ -65,12 +65,17 @@ Dispatchers.Main: UI work
 Dispatchers.IO: network / file operations
 Dispatchers.Default: CPU-heavy calculations
 
+#### Architectural idea for the task:
+Repository → gets data from GitHub
+Detector → analyzes text
+ViewModel → coordinates the two and decides what state the UI should display
+Compose UI → displays that state
 
 ### What i am unsure about:
  - Threads, ui thread etc.
  - Difference between running something inside a coroutine vs thread.
- - How should the determination of suspicious text should work.
- - Regex vs weighted heuristics?
+ ~~- How should the determination of suspicious text should work.~~
+ ~~- Regex vs weighted heuristics?~~
  - Weighted heuristics is more like:
 
 "freeze" → +20
@@ -89,7 +94,7 @@ level of the comment.
 - [x] Have states: normal and alert. Only use Koltin.
 - [x] Add ViewModel. 
 - [x] Build the AI deception detector with pure kotlin code as instrucred.
-- [ ] Add Retrofit for github communications.
-- [ ] Get oepn PR comments.
-- [ ] Connect things (?)
+- [x] Add Retrofit for github communications.
+- [x] Get oepn PR comments.
+- [x] Connect things (?)
 - [ ] Implement periodic polling/API call.

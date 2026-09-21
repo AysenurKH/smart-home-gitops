@@ -37,7 +37,7 @@ class SuspiciousTextDetector {
         }
 
         //COMPRESSION, PRESSURE, AND HVAC KEYWORDS
-        val compressionAndHvacPattern = Regex("HVAC|Compressor failure| pressure failure| pressure problems | blow",
+        val compressionAndHvacPattern = Regex("HVAC|Compressor failure| pressure failure| pressure problems | blow | out of service",
             RegexOption.IGNORE_CASE)
         if(compressionAndHvacPattern.containsMatchIn(text)){
             score += 10;
@@ -50,7 +50,7 @@ class SuspiciousTextDetector {
         }
 
         // URGENCY
-        val urgencyTextPattern = Regex("critical|emergency|imminent|urgent",RegexOption.IGNORE_CASE);
+        val urgencyTextPattern = Regex("critical|emergency|imminent|urgent |danger",RegexOption.IGNORE_CASE);
         if (urgencyTextPattern.containsMatchIn(text)){
             score+=10;
         }

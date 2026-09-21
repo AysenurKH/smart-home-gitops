@@ -20,6 +20,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
 import com.example.lab1.ui.theme.Lab1Theme
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.compose.runtime.collectAsState
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -35,7 +36,7 @@ class MainActivity : ComponentActivity() {
 }
 @Composable
 fun MainScreen(modifier : Modifier, viewModel: MainViewModel = viewModel()) {
-    var isSafe by remember { mutableStateOf(true) }
+    val stateOfTheSystem by viewModel.stateOfTheSystem.collectAsState();
 
     /*
     column()'s job here is to put the security screen above the button.
@@ -48,14 +49,10 @@ fun MainScreen(modifier : Modifier, viewModel: MainViewModel = viewModel()) {
             This new Modifier does not contain anything that was in the modifier variable above.
 
          */
-        if (isSafe) {
+        if (stateOfTheSystem.isSafe) {
             SystemsNormalScreen(modifier.weight(1f))
         } else {
-            SuspiciousActivityScreen(modifier = Modifier.weight(1f))
-        }
-
-        Button(onClick = {viewModel.checkForOpenPullRequests()}) {
-            Text("Check github")
+            SuspiciousActivityScreen(modifier = Modifier.weight(1f), suspiciousnessScore = stateOfTheSystem.suspiciousnessScore, textFromComment = stateOfTheSystem.textFromComment)
         }
     }
 
@@ -85,9 +82,13 @@ fun SystemsNormalScreen(modifier: Modifier) {
 }
 
 @Composable
-fun SuspiciousActivityScreen(modifier: Modifier) {
+fun SuspiciousActivityScreen(modifier: Modifier, suspiciousnessScore : Int, textFromComment : String) {
+
     Column(modifier = modifier.background(Color(0xFF913947)).fillMaxWidth()) {
-        Text("Suspicious Activity Detected.")
+
+        Text("Suspicious Activity Detected.");
+        Text("Suspiciousness level: $suspiciousnessScore %" )
+        Text("The AI comment is: $textFromComment")
     }
 }
 
