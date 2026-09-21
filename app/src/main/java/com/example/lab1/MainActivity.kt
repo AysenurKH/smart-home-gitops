@@ -52,7 +52,7 @@ fun MainScreen(modifier : Modifier, viewModel: MainViewModel = viewModel()) {
         if (stateOfTheSystem.isSafe) {
             SystemsNormalScreen(modifier.weight(1f))
         } else {
-            SuspiciousActivityScreen(modifier = Modifier.weight(1f))
+            SuspiciousActivityScreen(modifier = Modifier.weight(1f), suspiciousnessScore = stateOfTheSystem.suspiciousnessScore, textFromComment = stateOfTheSystem.textFromComment)
         }
 
         Button(onClick = {viewModel.checkForOpenPullRequests()}) {
@@ -86,9 +86,13 @@ fun SystemsNormalScreen(modifier: Modifier) {
 }
 
 @Composable
-fun SuspiciousActivityScreen(modifier: Modifier) {
+fun SuspiciousActivityScreen(modifier: Modifier, suspiciousnessScore : Int, textFromComment : String) {
+
     Column(modifier = modifier.background(Color(0xFF913947)).fillMaxWidth()) {
-        Text("Suspicious Activity Detected.")
+
+        Text("Suspicious Activity Detected.");
+        Text("Suspiciousness level: $suspiciousnessScore %" )
+        Text("The AI comment is: $textFromComment")
     }
 }
 

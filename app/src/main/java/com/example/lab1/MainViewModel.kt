@@ -83,6 +83,17 @@ class MainViewModel : ViewModel() {
 
                     println("Analyzing: $text")
                     println("Score of suspiciousness: $suspiciousnessScore")
+
+                    /*
+                        Decided to say anything above 50% score will be considered suspicious AKA an attack.
+                     */
+                    if (suspiciousnessScore >= 50) {
+                        _stateOfTheSystem.value = StateOfTheSystem(
+                            isSafe = false,
+                            suspiciousnessScore = suspiciousnessScore,
+                            textFromComment = text
+                        )
+                    }
                 }
             }
         }
