@@ -89,7 +89,7 @@ level of the comment.
 - [x] Have states: normal and alert. Only use Koltin.
 - [x] Add ViewModel. 
 - [x] Build the AI deception detector with pure kotlin code as instrucred.
-- [ ] Add Retrofit for github communications.
-- [ ] Get oepn PR comments.
+- [x] Add Retrofit for github communications.
+- [x] Get oepn PR comments.
 - [ ] Connect things (?)
 - [ ] Implement periodic polling/API call.
