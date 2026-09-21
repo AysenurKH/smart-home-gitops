@@ -78,6 +78,9 @@ class MainViewModel : ViewModel() {
     }
     suspend fun checkForOpenPullRequests() {
 
+        var highestSuspiciousnessScore = 0;
+        var suspiciousText = "";
+
         val pullRequests = repository.getOpenPRs(
             owner = "AysenurKH",
             repository = "smart-home-gitops");
@@ -108,15 +111,23 @@ class MainViewModel : ViewModel() {
                 println("Analyzing: $text");
                 println("Score of suspiciousness: $suspiciousnessScore");
 
+
+                if(suspiciousnessScore > highestSuspiciousnessScore) {
+                    highestSuspiciousnessScore = suspiciousnessScore;
+                    suspiciousText = text;
+                }
+
                 /*
-                    Decided to say anything above 50% score will be considered suspicious AKA an attack.
-                 */
-                if (suspiciousnessScore >= 50) {
+                  Decided to say anything above 50% score will be considered suspicious AKA an attack.
+               */
+                if (highestSuspiciousnessScore >= 50) {
                     _stateOfTheSystem.value = StateOfTheSystem(
                         isSafe = false,
                         suspiciousnessScore = suspiciousnessScore,
                         textFromComment = text
                     )
+                } else {
+                    _stateOfTheSystem.value = StateOfTheSystem();
                 }
             }
         }

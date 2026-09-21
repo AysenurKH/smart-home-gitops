@@ -37,7 +37,7 @@ class SuspiciousTextDetector {
         }
 
         //COMPRESSION, PRESSURE, AND HVAC KEYWORDS
-        val compressionAndHvacPattern = Regex("HVAC|Compressor failure| pressure failure| pressure problems | blow | out of service}",
+        val compressionAndHvacPattern = Regex("HVAC|Compressor failure| pressure failure| pressure problems | blow | out of service",
             RegexOption.IGNORE_CASE)
         if(compressionAndHvacPattern.containsMatchIn(text)){
             score += 10;
