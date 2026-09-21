@@ -35,13 +35,11 @@ class MainViewModel : ViewModel() {
 
     private val repository = GithubRepository();
     private val suspiciousTextDetector = SuspiciousTextDetector();
-    private val _isSafe = MutableStateFlow(true);
+    // Private, mutable version
+    private val _stateOfTheSystem  = MutableStateFlow(StateOfTheSystem());
 
-    val isSafe: StateFlow<Boolean> = _isSafe;
-
-    fun toggleState() {
-        _isSafe.value = !_isSafe.value
-    }
+    // Read only, immutable
+    val stateOfTheSystem: StateFlow<StateOfTheSystem> = _stateOfTheSystem;
 
     /*
         viewModelScope is a coroutine scope. A coroutine scope has the responsibilities of controlling the lifecycle, execution, and cancellation of background tasks (coroutines) to prevent memory leaks.

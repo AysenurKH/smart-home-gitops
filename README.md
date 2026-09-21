@@ -96,5 +96,5 @@ level of the comment.
 - [x] Build the AI deception detector with pure kotlin code as instrucred.
 - [x] Add Retrofit for github communications.
 - [x] Get oepn PR comments.
-- [ ] Connect things (?)
+- [x] Connect things (?)
 - [ ] Implement periodic polling/API call.

@@ -20,6 +20,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
 import com.example.lab1.ui.theme.Lab1Theme
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.compose.runtime.collectAsState
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -35,7 +36,7 @@ class MainActivity : ComponentActivity() {
 }
 @Composable
 fun MainScreen(modifier : Modifier, viewModel: MainViewModel = viewModel()) {
-    var isSafe by remember { mutableStateOf(true) }
+    val stateOfTheSystem by viewModel.stateOfTheSystem.collectAsState();
 
     /*
     column()'s job here is to put the security screen above the button.
@@ -48,7 +49,7 @@ fun MainScreen(modifier : Modifier, viewModel: MainViewModel = viewModel()) {
             This new Modifier does not contain anything that was in the modifier variable above.
 
          */
-        if (isSafe) {
+        if (stateOfTheSystem.isSafe) {
             SystemsNormalScreen(modifier.weight(1f))
         } else {
             SuspiciousActivityScreen(modifier = Modifier.weight(1f))
