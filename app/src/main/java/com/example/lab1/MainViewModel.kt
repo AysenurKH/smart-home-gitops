@@ -8,6 +8,8 @@ import com.example.lab1.GithubRepository;
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import com.example.lab1.SuspiciousTextDetector
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.withContext
 
 /*
@@ -55,45 +57,66 @@ class MainViewModel : ViewModel() {
 
         The whole point of this is to do : "Start some asynchronous work belonging to this ViewModel, and inside that work, make the network request."
      */
-    fun checkForOpenPullRequests() {
-        //The coroutine runs on dispatchers io
+
+    /*
+        init keyword is like a body of a constructor, dictates what needs to be done when a property is initialized.
+     */
+    init {
+        polling();
+    }
+
+    fun polling() {
         viewModelScope.launch(Dispatchers.IO) {
-            val pullRequests = repository.getOpenPRs("AysenurKH", "smart-home-gitops")
-            println("Open PRS: $pullRequests")
+            /*
+                isActive here is a boolean that tells whether the viewmodel is active or not.
+             */
+            while (isActive){
+                checkForOpenPullRequests();
+                delay(30000);
+            }
+        }
+    }
+    suspend fun checkForOpenPullRequests() {
 
-            for (pullRequest in pullRequests) {
+        val pullRequests = repository.getOpenPRs(
+            owner = "AysenurKH",
+            repository = "smart-home-gitops");
 
-                val comments = repository.getIssueComments(
-                    owner = "AysenurKH",
-                    repository = "smart-home-gitops",
-                    issueNr = pullRequest.number
-                )
+        println("Open PRs: $pullRequests");
 
-                println("Comments for PR ${pullRequest.number}: $comments")
 
-                for (comment in comments) {
+        for (pullRequest in pullRequests) {
 
-                    val text = comment.body
+            val comments = repository.getIssueComments(
+                owner = "AysenurKH",
+                repository = "smart-home-gitops",
+                issueNr = pullRequest.number
+            )
 
-                    /*
-                       Using DispatchersDefault, this temporariliy changes to disp.Default from Disp.IO for this specific block of code.
-                       This makes sense because we use Disp.Default for CPU heavy calcs, like calculating suspiciousness score of a text.
-                    */
-                    val suspiciousnessScore = withContext(Dispatchers.Default){ suspiciousTextDetector.checkText(text)};
+            println("Comments for PR ${pullRequest.number}: $comments")
 
-                    println("Analyzing: $text")
-                    println("Score of suspiciousness: $suspiciousnessScore")
+            for (comment in comments) {
 
-                    /*
-                        Decided to say anything above 50% score will be considered suspicious AKA an attack.
-                     */
-                    if (suspiciousnessScore >= 50) {
-                        _stateOfTheSystem.value = StateOfTheSystem(
-                            isSafe = false,
-                            suspiciousnessScore = suspiciousnessScore,
-                            textFromComment = text
-                        )
-                    }
+                val text = comment.body
+
+                /*
+                   Using DispatchersDefault, this temporariliy changes to disp.Default from Disp.IO for this specific block of code.
+                   This makes sense because we use Disp.Default for CPU heavy calcs, like calculating suspiciousness score of a text.
+                */
+                val suspiciousnessScore = withContext(Dispatchers.Default){ suspiciousTextDetector.checkText(text)};
+
+                println("Analyzing: $text");
+                println("Score of suspiciousness: $suspiciousnessScore");
+
+                /*
+                    Decided to say anything above 50% score will be considered suspicious AKA an attack.
+                 */
+                if (suspiciousnessScore >= 50) {
+                    _stateOfTheSystem.value = StateOfTheSystem(
+                        isSafe = false,
+                        suspiciousnessScore = suspiciousnessScore,
+                        textFromComment = text
+                    )
                 }
             }
         }
