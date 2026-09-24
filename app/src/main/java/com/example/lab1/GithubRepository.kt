@@ -25,4 +25,8 @@ class GithubRepository {
         return githubAPI.getIssueComments(owner,repository,issueNr);
     }
 
+    suspend fun closePullRequest(owner: String, repository: String, pullRequestNumber: Int) : PullRequest {
+        return githubAPI.closePullRequest(owner, repository, pullRequestNumber, ClosePROutgoingRequest(state = "closed"))
+    }
+
 }

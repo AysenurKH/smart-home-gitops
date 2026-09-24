@@ -86,6 +86,9 @@ class MainViewModel : ViewModel() {
         var highestSuspiciousnessScore = 0;
         var suspiciousText = "";
 
+        // lab2
+        var suspiciousPullRequestNumber: Int? = null
+
         val pullRequests = repository.getOpenPRs(
             owner = "AysenurKH",
             repository = "smart-home-gitops");
@@ -117,9 +120,10 @@ class MainViewModel : ViewModel() {
                 println("Score of suspiciousness: $suspiciousnessScore");
 
 
-                if(suspiciousnessScore > highestSuspiciousnessScore) {
-                    highestSuspiciousnessScore = suspiciousnessScore;
-                    suspiciousText = text;
+                if (suspiciousnessScore > highestSuspiciousnessScore) {
+                    highestSuspiciousnessScore = suspiciousnessScore
+                    suspiciousText = text
+                    suspiciousPullRequestNumber = pullRequest.number
                 }
 
             }
@@ -133,12 +137,22 @@ class MainViewModel : ViewModel() {
             _stateOfTheSystem.value = StateOfTheSystem(
                 isSafe = false,
                 suspiciousnessScore = highestSuspiciousnessScore,
-                textFromComment = suspiciousText
+                textFromComment = suspiciousText,
+                pullRequestNumber = suspiciousPullRequestNumber
             )
 
         } else {
 
             _stateOfTheSystem.value = StateOfTheSystem()
         }
+    }
+
+
+    fun onForceMerge() {
+        println("Force Merge requested")
+    }
+
+    fun onForceReject() {
+        println("Force Reject requested")
     }
 }

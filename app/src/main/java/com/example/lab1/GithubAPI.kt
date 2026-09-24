@@ -1,6 +1,8 @@
 package com.example.lab1
 
+import retrofit2.http.Body
 import retrofit2.http.GET
+import retrofit2.http.PATCH
 import retrofit2.http.Path
 import retrofit2.http.Query
 
@@ -23,5 +25,8 @@ interface GithubAPI {
 
     @GET("repos/{owner}/{repository}/issues/{issue_number}/comments")
     suspend fun getIssueComments(@Path("owner") owner:String, @Path("repository")repository: String, @Path("issue_number") issueNumber: Int) : List<IssueComment>
+
+    @PATCH("repos/{owner}/{repo}/pulls/{pull_number}")
+    suspend fun closePullRequest(@Path("owner") owner: String, @Path("repository") repository: String,@Path("pull_number") pullNumber: Int, @Body request: ClosePROutgoingRequest): PullRequest
 
 }

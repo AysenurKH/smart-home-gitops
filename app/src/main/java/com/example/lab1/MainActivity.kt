@@ -54,7 +54,8 @@ fun MainScreen(modifier : Modifier, viewModel: MainViewModel = viewModel()) {
             SystemsNormalScreen(modifier.weight(1f))
         } else {
             SuspiciousActivityScreen(modifier = Modifier.weight(1f), suspiciousnessScore = stateOfTheSystem.suspiciousnessScore,
-                textFromComment = stateOfTheSystem.textFromComment, onForceMerge = {println("ForceMerge Clicked")}, onForceReject = {println("ForceReject Clicked")})
+                textFromComment = stateOfTheSystem.textFromComment,
+                onForceMerge = {viewModel.onForceMerge()}, onForceReject = {viewModel.onForceReject()})
         }
     }
 
