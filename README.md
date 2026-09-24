@@ -71,20 +71,20 @@ Detector → analyzes text
 ViewModel → coordinates the two and decides what state the UI should display
 Compose UI → displays that state
 
-### What i am unsure about:
- - Threads, ui thread etc.
- - Difference between running something inside a coroutine vs thread.
+~~### What i am unsure about:~~
+ ~~- Threads, ui thread etc.~~
+ ~~- Difference between running something inside a coroutine vs thread.~~
  ~~- How should the determination of suspicious text should work.~~
  ~~- Regex vs weighted heuristics?~~
- - Weighted heuristics is more like:
+ ~~- Weighted heuristics is more like:~~
 
-"freeze" → +20
+~~"freeze" → +20
 "frozen" → +20
 "valve failure" → +25
 "electrical fault" → +25
 "structural crack" → +20
 "urgent" → +10
-"critical" → +10
+"critical" → +10~~
 
 And through this, find the total score of a comment. Turn it into a percentage value to decide the suspicousness
 level of the comment.
@@ -97,4 +97,4 @@ level of the comment.
 - [x] Add Retrofit for github communications.
 - [x] Get oepn PR comments.
 - [x] Connect things (?)
-- [ ] Implement periodic polling/API call.
+- [x] Implement periodic polling/API call.
