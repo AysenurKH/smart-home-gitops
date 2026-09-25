@@ -124,4 +124,3 @@ Compose UI → displays that state
 And through this, find the total score of a comment. Turn it into a percentage value to decide the suspicousness
 level of the comment.
 
-.
