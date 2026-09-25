@@ -15,6 +15,7 @@ import android.util.Base64
 import com.example.lab1.data.HouseConfig
 import com.example.lab1.data.UpdateFileRequest
 import com.google.gson.Gson
+import retrofit2.HttpException
 
 /*
     ViewModel comes from Android's lifecycle library.
@@ -178,10 +179,23 @@ class MainViewModel : ViewModel() {
                 );
                 println("ForceReject succeeded");
 
-            }catch (Error: Exception){
-                println("ForceReject failed: ${Error.message}")
+                // for catching http errors specifically
+            }catch (Error: HttpException){
+
+                val message = when (Error.code()) {
+                    403 -> "GitHub rejected the request (403). Check token permissions or rate limits."
+                    422 -> "GitHub rejected the request (422). The request data may be invalid."
+                    else -> "GitHub request failed (${Error.code()})."
+                }
+
+                println(message);
+
+                _stateOfTheSystem.value = _stateOfTheSystem.value.copy(
+                    errorMessage = message);
 
 
+                // catching other types of errors
+            } catch (Error: Exception){
                 /*
                     .value is a property, gives us the current state.
 
@@ -192,6 +206,7 @@ class MainViewModel : ViewModel() {
                  */
                 _stateOfTheSystem.value = _stateOfTheSystem.value.copy(
                     errorMessage = "Force Reject failed: ${Error.message}");
+
             }
 
 
@@ -276,11 +291,25 @@ class MainViewModel : ViewModel() {
                 println("Encoding: ${fileResponse.encoding}")
                 println("Base64 content: ${fileResponse.content}")
 
+            } catch (error: HttpException) {
+                val message = when (error.code()) {
+                    403 -> "GitHub rejected the request (403). Check token permissions or rate limits."
+                    422 -> "GitHub rejected the request (422). The request data may be invalid."
+                    else -> "GitHub request failed (${error.code()})."
+                }
+
+                println(message);
+
+                _stateOfTheSystem.value = _stateOfTheSystem.value.copy(
+                    errorMessage = message);
+
+
             } catch (error: Exception) {
                 println("Force Merge failed: ${error.message}");
 
                 _stateOfTheSystem.value = _stateOfTheSystem.value.copy(
-                    errorMessage = "Force Merge failed: ${error.message}");
+                    errorMessage = "Force Merge failed: ${error.message}"
+                )
             }
         }
         println("Force Merge requested");
