@@ -1,7 +1,7 @@
 package com.example.lab1.data
 
 /*
-    Represents what github returns us when asked about the houseconfig file in the repository.
+    Represents what we send to github with our PUT request body.
     "sha" is used to confirm the file's version.
  */
 data class UpdateFileRequest(
