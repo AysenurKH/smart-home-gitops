@@ -12,6 +12,8 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.withContext
 import android.util.Base64
+import com.example.lab1.data.HouseConfig
+import com.google.gson.Gson
 
 /*
     ViewModel comes from Android's lifecycle library.
@@ -210,7 +212,23 @@ class MainViewModel : ViewModel() {
                     repository = "smart-home-gitops"
                 )
 
+                /*
+                    Apparently the github response that we get when retrieving the house_config file is not a JSON response but
+                    it is a base64. Therefore we need to "decode" it. And this is how it's done.
 
+                    So what happens is that we get a Base64 response, we convert it into JSON here and then we convert it into
+                    a Kotlin object.
+                 */
+                val decodedContent = Base64.decode(
+                    fileResponse.content,
+                    Base64.DEFAULT);
+
+                val jsonText = String(decodedContent, Charsets.UTF_8)
+
+                // Gson().fromJson() takes a JSON text and turns it into a HouseConfig type of Kotlin object.
+                val houseConfig = Gson().fromJson(jsonText,HouseConfig::class.java);
+
+                println("Decoded JSON: $jsonText")
                 println("File name: ${fileResponse.name}")
                 println("File path: ${fileResponse.path}")
                 println("File SHA: ${fileResponse.sha}")
