@@ -1,13 +1,11 @@
 package com.example.lab1.data
 
 /*
-    Represents what we send to github with our PUT request body.
-    "sha" is used to confirm the file's version.
+    Represends what we send to github with PUT request
  */
 data class UpdateFileRequest(
-    val name: String,
-    val path: String,
-    val sha: String,
+    val message: String,
     val content: String,
-    val encoding: String
+    val sha: String,
+    val branch: String
 )

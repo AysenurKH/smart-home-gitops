@@ -33,7 +33,7 @@ interface GithubAPI {
     suspend fun closePullRequest(@Path("owner") owner: String, @Path("repository") repository: String,@Path("pull_number") pullNumber: Int, @Body request: ClosePROutgoingRequest): PullRequest
 
     @GET("repos/{owner}/{repository}/contents/{path}")
-    suspend fun getHouseConfig(@Path("owner") owner: String,@Path("repository") repository: String,@Path("path") path: String): UpdateFileRequest
+    suspend fun getHouseConfig(@Path("owner") owner: String,@Path("repository") repository: String,@Path("path") path: String): GithubFileResponse
 
     @PUT("repos/{owner}/{repository}/contents/{path}")
     suspend fun updateHouseConfig(@Path("owner") owner: String,@Path("repository") repository: String,@Path("path") path: String, @Body request: UpdateFileRequest): UpdateFileResponse

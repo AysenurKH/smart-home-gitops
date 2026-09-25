@@ -13,6 +13,7 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.withContext
 import android.util.Base64
 import com.example.lab1.data.HouseConfig
+import com.example.lab1.data.UpdateFileRequest
 import com.google.gson.Gson
 
 /*
@@ -246,6 +247,12 @@ class MainViewModel : ViewModel() {
                     updatedJsonText.toByteArray(Charsets.UTF_8),
                     Base64.NO_WRAP);
 
+                val updateRequest = UpdateFileRequest(
+                    message = "Update house configuration",
+                    content = updatedContent,
+                    sha = fileResponse.sha,
+                    branch = "main"
+                )
                 println("Updated Base64 content: $updatedContent");
 
                 println("Decoded JSON: $jsonTextFromGithub")
