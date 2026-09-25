@@ -154,5 +154,35 @@ class MainViewModel : ViewModel() {
 
     fun onForceReject() {
         println("Force Reject requested")
+
+        val pullRequestNumber = _stateOfTheSystem.value.pullRequestNumber;
+
+        if (pullRequestNumber == null) {
+            println("No pull request to reject");
+            return;
+        }
+
+        /*
+            Using dispatchers io again because the githup api methods are asynchronous and we will do
+            a network api call :)
+
+            Using try and catch to ensure the app doesnt crash in case of a network error or an issue
+         */
+        viewModelScope.launch(Dispatchers.IO) {
+
+            try {
+                repository.closePullRequest(
+                    owner = "AysenurKH",
+                    repository = "smart-home-gitops",
+                    pullRequestNumber = pullRequestNumber
+                );
+                println("ForceReject succeeded");
+
+            }catch (Error: Exception){
+                println("ForceReject failed: ${Error.message}")
+            }
+
+
+        }
     }
 }

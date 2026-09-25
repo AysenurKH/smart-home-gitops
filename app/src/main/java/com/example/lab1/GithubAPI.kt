@@ -26,7 +26,7 @@ interface GithubAPI {
     @GET("repos/{owner}/{repository}/issues/{issue_number}/comments")
     suspend fun getIssueComments(@Path("owner") owner:String, @Path("repository")repository: String, @Path("issue_number") issueNumber: Int) : List<IssueComment>
 
-    @PATCH("repos/{owner}/{repo}/pulls/{pull_number}")
+    @PATCH("repos/{owner}/{repository}/pulls/{pull_number}")
     suspend fun closePullRequest(@Path("owner") owner: String, @Path("repository") repository: String,@Path("pull_number") pullNumber: Int, @Body request: ClosePROutgoingRequest): PullRequest
 
 }
