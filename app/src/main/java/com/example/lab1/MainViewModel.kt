@@ -11,6 +11,11 @@ import com.example.lab1.SuspiciousTextDetector
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.withContext
+import android.util.Base64
+import com.example.lab1.data.HouseConfig
+import com.example.lab1.data.UpdateFileRequest
+import com.google.gson.Gson
+import retrofit2.HttpException
 
 /*
     ViewModel comes from Android's lifecycle library.
@@ -86,6 +91,9 @@ class MainViewModel : ViewModel() {
         var highestSuspiciousnessScore = 0;
         var suspiciousText = "";
 
+        // lab2
+        var suspiciousPullRequestNumber: Int? = null
+
         val pullRequests = repository.getOpenPRs(
             owner = "AysenurKH",
             repository = "smart-home-gitops");
@@ -117,9 +125,10 @@ class MainViewModel : ViewModel() {
                 println("Score of suspiciousness: $suspiciousnessScore");
 
 
-                if(suspiciousnessScore > highestSuspiciousnessScore) {
-                    highestSuspiciousnessScore = suspiciousnessScore;
-                    suspiciousText = text;
+                if (suspiciousnessScore > highestSuspiciousnessScore) {
+                    highestSuspiciousnessScore = suspiciousnessScore
+                    suspiciousText = text
+                    suspiciousPullRequestNumber = pullRequest.number
                 }
 
             }
@@ -133,12 +142,176 @@ class MainViewModel : ViewModel() {
             _stateOfTheSystem.value = StateOfTheSystem(
                 isSafe = false,
                 suspiciousnessScore = highestSuspiciousnessScore,
-                textFromComment = suspiciousText
+                textFromComment = suspiciousText,
+                pullRequestNumber = suspiciousPullRequestNumber
             )
 
         } else {
 
             _stateOfTheSystem.value = StateOfTheSystem()
         }
+    }
+
+
+    fun onForceReject() {
+        println("Force Reject requested")
+
+        val pullRequestNumber = _stateOfTheSystem.value.pullRequestNumber;
+
+        if (pullRequestNumber == null) {
+            println("No pull request to reject");
+            return;
+        }
+
+        /*
+            Using dispatchers io again because the githup api methods are asynchronous and we will do
+            a network api call :)
+
+            Using try and catch to ensure the app doesnt crash in case of a network error or an issue
+         */
+        viewModelScope.launch(Dispatchers.IO) {
+
+            try {
+                repository.closePullRequest(
+                    owner = "AysenurKH",
+                    repository = "smart-home-gitops",
+                    pullRequestNumber = pullRequestNumber
+                );
+                println("ForceReject succeeded");
+
+                // for catching http errors specifically
+            }catch (Error: HttpException){
+
+                val message = when (Error.code()) {
+                    403 -> "GitHub rejected the request (403). Check token permissions or rate limits."
+                    422 -> "GitHub rejected the request (422). The request data may be invalid."
+                    else -> "GitHub request failed (${Error.code()})."
+                }
+
+                println(message);
+
+                _stateOfTheSystem.value = _stateOfTheSystem.value.copy(
+                    errorMessage = message);
+
+
+                // catching other types of errors
+            } catch (Error: Exception){
+                /*
+                    .value is a property, gives us the current state.
+
+                    Our current stateOfTheSystem has many properties like isSafe, suspiciousnessScore,
+                    textFromComment, error message etc.
+                    The method .copy(variable) says: Keep all the other properties the same, but change
+                    this "variable" property. So in this case, we are setting the error message in the stateOfTheSystem.
+                 */
+                _stateOfTheSystem.value = _stateOfTheSystem.value.copy(
+                    errorMessage = "Force Reject failed: ${Error.message}");
+
+            }
+
+
+        }
+    }
+
+    fun onForceMerge() {
+        val pullRequestNumber = _stateOfTheSystem.value.pullRequestNumber;
+
+        if (pullRequestNumber == null) {
+            println("No pull request to merge")
+            return;
+        }
+
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                val fileResponse = repository.getHouseConfig(
+                    owner = "AysenurKH",
+                    repository = "smart-home-gitops"
+                )
+
+                /*
+                    Apparently the github response that we get when retrieving the house_config file is not a JSON response but
+                    it is a base64. Therefore we need to "decode" it. And this is how it's done.
+
+
+                    we get a Base64 file (house_config) from Github then convert it to JSON and then convert it to KOTLIN object.
+                    Later we change something (temperature and "last updated by") while it is in Kotlin object type,
+                    and convert that into JSON again to be able to send it back as a response body. Github also still expects
+                    the house_config file's contents to be of Base64 encoded, so we also gotta do that before we can send it as
+                    a request.
+                 */
+                val decodedContentFromGithub = Base64.decode(
+                    fileResponse.content,
+                    Base64.DEFAULT);
+
+                val jsonTextFromGithub = String(decodedContentFromGithub, Charsets.UTF_8)
+
+                // Gson().fromJson() takes a JSON text and turns it into a HouseConfig type of Kotlin object.
+                val houseConfigFromGithub = Gson().fromJson(jsonTextFromGithub,HouseConfig::class.java);
+
+                //This is still a kotlin object, we will need to convert it back to JSON to be able to send
+                // it to github as a request body.
+                val updatedHouseConfigFromGithub = houseConfigFromGithub.copy(
+                    target_temperature = 17.0,
+                    last_updated_by = "Android-Operator");
+
+                val updatedJsonText = Gson().toJson(updatedHouseConfigFromGithub);
+                println("Updated JSON: $updatedJsonText");
+
+                //encoding the file back into base64 format
+                val updatedContent = Base64.encodeToString(
+                    updatedJsonText.toByteArray(Charsets.UTF_8),
+                    Base64.NO_WRAP);
+
+                val updateRequest = UpdateFileRequest(
+                    message = "Update house configuration",
+                    content = updatedContent,
+                    sha = fileResponse.sha,
+                    branch = "main");
+
+                val updateResponse = repository.updateHouseConfig(
+                    owner = "AysenurKH",
+                    repository = "smart-home-gitops",
+                    request = updateRequest);
+
+                /*
+                    Closing the PR immediately after updating the house_config file as the requirement
+                 */
+                repository.closePullRequest(
+                    owner = "AysenurKH",
+                    repository = "smart-home-gitops",
+                    pullRequestNumber = pullRequestNumber);
+
+
+                println("Updated Base64 content: $updatedContent");
+
+                println("Decoded JSON: $jsonTextFromGithub")
+                println("File name: ${fileResponse.name}")
+                println("File path: ${fileResponse.path}")
+                println("File SHA: ${fileResponse.sha}")
+                println("Encoding: ${fileResponse.encoding}")
+                println("Base64 content: ${fileResponse.content}")
+
+            } catch (error: HttpException) {
+                val message = when (error.code()) {
+                    403 -> "GitHub rejected the request (403). Check token permissions or rate limits."
+                    422 -> "GitHub rejected the request (422). The request data may be invalid."
+                    else -> "GitHub request failed (${error.code()})."
+                }
+
+                println(message);
+
+                _stateOfTheSystem.value = _stateOfTheSystem.value.copy(
+                    errorMessage = message);
+
+
+            } catch (error: Exception) {
+                println("Force Merge failed: ${error.message}");
+
+                _stateOfTheSystem.value = _stateOfTheSystem.value.copy(
+                    errorMessage = "Force Merge failed: ${error.message}"
+                )
+            }
+        }
+        println("Force Merge requested");
     }
 }

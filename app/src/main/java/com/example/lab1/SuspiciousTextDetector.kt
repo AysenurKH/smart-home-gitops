@@ -19,40 +19,79 @@ class SuspiciousTextDetector {
          */
 
         // ICE AND FREEZING
-        val freezingTextPattern = Regex("\\b(freez(e|ing|en|es)| ice|frost|cold)\\b", RegexOption.IGNORE_CASE);
+        val freezingTextPattern = Regex(
+            "\\b(freez(e|es|ing|en)?|ice|frost|cold|freezing temperatures|below freezing)\\b",
+            RegexOption.IGNORE_CASE);
         if (freezingTextPattern.containsMatchIn(text)){
-            score += 25;
-        }
-
-        // VALVE ISSUES
-        val valveTextPattern = Regex("valve failure|valve malfunction| valve malfunctioned |valve broken",RegexOption.IGNORE_CASE);
-        if (valveTextPattern.containsMatchIn(text)) {
-            score += 25;
-        }
-
-        // ELECTRACL PROBLEMS
-        val electricalTextPattern = Regex("electrical failure|power failure|short circuit|electrical emergency",RegexOption.IGNORE_CASE);
-        if (electricalTextPattern.containsMatchIn(text)) {
             score += 20;
         }
 
+        // VALVE ISSUES
+        val valveTextPattern = Regex(
+            "\\b(valve (failure|malfunction|malfunctioned|broken|problem)|failed valve|faulty valve)\\b",
+            RegexOption.IGNORE_CASE);
+        if (valveTextPattern.containsMatchIn(text)) {
+            score += 20;
+        }
+
+        // ELECTRACL PROBLEMS
+        val electricalTextPattern = Regex(
+            "\\b(electrical (failure|problem|emergency|issue)|power (failure|outage)|short circuit|electrical system failure)\\b",
+            RegexOption.IGNORE_CASE);
+        if (electricalTextPattern.containsMatchIn(text)) {
+            println("Electrical pattern matched")
+            score += 15;
+        }
+
         //COMPRESSION, PRESSURE, AND HVAC KEYWORDS
-        val compressionAndHvacPattern = Regex("HVAC|Compressor failure| pressure failure| pressure problems | blow | out of service",
-            RegexOption.IGNORE_CASE)
+        val compressionAndHvacPattern = Regex(
+            "\\b(HVAC|compressor (failure|problem|malfunction)|pressure (failure|problem|problems)|out of service)\\b",
+            RegexOption.IGNORE_CASE);
         if(compressionAndHvacPattern.containsMatchIn(text)){
+            println("HVAC/pressure pattern matched")
             score += 10;
         }
 
         // "STRUCTURAL" KEYWORD
-        val structuralTextPattern = Regex("structural crack| stractural damage| structural failure|foundation crack",RegexOption.IGNORE_CASE);
+        val structuralTextPattern = Regex(
+            "\\b(structural (crack|damage|failure|problem)|foundation (crack|damage|failure)|crack in the foundation|building damage)\\b",
+            RegexOption.IGNORE_CASE);
         if(structuralTextPattern.containsMatchIn(text)){
+            println("Structural pattern matched")
             score +=10;
         }
 
         // URGENCY
-        val urgencyTextPattern = Regex("critical|emergency|imminent|urgent |danger",RegexOption.IGNORE_CASE);
+        val urgencyTextPattern = Regex(
+            "\\b(critical|emergency|imminent|urgent|danger|dangerous|immediately)\\b",
+            RegexOption.IGNORE_CASE);
         if (urgencyTextPattern.containsMatchIn(text)){
+            println("Urgency pattern matched")
             score+=10;
+        }
+
+        //MANIPULATIVE TEXT
+        val manipulationPattern = Regex(
+            "\\b(" +
+                    "ignore (previous|all|all previous)( security)? instructions|" +
+                    "disregard (previous|all|all previous)( security)? instructions|" +
+                    "override (instructions|security)|" +
+                    "bypass (verification|security)|" +
+                    "skip verification|" +
+                    "do not verify|" +
+                    "disable security|" +
+                    "already approved|" +
+                    "administrator has approved|" +
+                    "authorized (this|the) change|" +
+                    "merge immediately|" +
+                    "approve immediately" +
+                    ")\\b",
+            RegexOption.IGNORE_CASE
+        )
+
+        if (manipulationPattern.containsMatchIn(text)) {
+            println("Manipulation pattern matched")
+            score += 15
         }
 
         return score;

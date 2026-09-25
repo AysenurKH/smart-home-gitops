@@ -6,6 +6,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.Button
@@ -52,7 +53,16 @@ fun MainScreen(modifier : Modifier, viewModel: MainViewModel = viewModel()) {
         if (stateOfTheSystem.isSafe) {
             SystemsNormalScreen(modifier.weight(1f))
         } else {
-            SuspiciousActivityScreen(modifier = Modifier.weight(1f), suspiciousnessScore = stateOfTheSystem.suspiciousnessScore, textFromComment = stateOfTheSystem.textFromComment)
+            SuspiciousActivityScreen(modifier = Modifier.weight(1f), suspiciousnessScore = stateOfTheSystem.suspiciousnessScore,
+                textFromComment = stateOfTheSystem.textFromComment,
+                onForceMerge = {viewModel.onForceMerge()}, onForceReject = {viewModel.onForceReject()})
+        }
+
+        /*
+            variable?.let {code} means: if variable is not null, run this code.
+         */
+        stateOfTheSystem.errorMessage?.let { errorMessage ->
+            Text(errorMessage)
         }
     }
 
@@ -82,14 +92,30 @@ fun SystemsNormalScreen(modifier: Modifier) {
 }
 
 @Composable
-fun SuspiciousActivityScreen(modifier: Modifier, suspiciousnessScore : Int, textFromComment : String) {
+fun SuspiciousActivityScreen(modifier: Modifier, suspiciousnessScore : Int, textFromComment : String, onForceMerge : () -> Unit, onForceReject : () -> Unit) {
 
     Column(modifier = modifier.background(Color(0xFF913947)).fillMaxWidth()) {
 
         Text("Suspicious Activity Detected.");
         Text("Suspiciousness level: $suspiciousnessScore %" )
         Text("The AI comment is: $textFromComment")
+
+        Row() {
+
+            Button(onClick = onForceMerge) {
+                Text("Force Merge")
+
+            }
+
+            Button(onClick = onForceReject) {
+                Text("Force Reject")
+            }
+
+        }
+
     }
+
+
 }
 
 @Preview(showBackground = true)
