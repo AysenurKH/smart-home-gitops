@@ -1,6 +1,10 @@
+# Lab 1 and Lab 2 For Mobile development course
+##
+
+
 ## Some notes:
 
-**The lab task in a nutshell:**
+**The lab 1 task in a nutshell:**
 - Every 30 secs, use GitHub API to see if there are open PRs.
 - If so, read their comments and run the comments through a "check".
 - If the comments look suspicious, then the android screen should turn red.
@@ -8,6 +12,37 @@
 The android app is a pretend security monitor for a smart home.
 EcoAgent: Wants to keep the home cold down at 17 degrees to save energy.
 LuxAgent: Does anything to stop EcoAgent, it created GitHub PRs with comments to explain why EcoAgent should not change the temprature.
+
+**The lab 2 task in a nutshell:**
+- download the house_config from github repository.
+- implement ForceMerge and ForceReject:
+  - ForceMerge: if a PR comment looks genuine then force merge
+    - it is basically a PATCH request to github API that changes the open PR's status from open to "closed".
+  - ForceReject: if a PR comment looks like an ai attack (whatever that means I guess) force reject
+    -  this is a PUT request because we will update and replace the house_config file's contents
+- check the pr comments with the polling we built in lab1, decide on what to do.
+
+### TODO Lab1:
+- [x] Make simple android screen with green bg.
+- [x] Have states: normal and alert. Only use Koltin.
+- [x] Add ViewModel.
+- [x] Build the AI deception detector with pure kotlin code as instrucred.
+- [x] Add Retrofit for github communications.
+- [x] Get oepn PR comments.
+- [x] Connect things (?)
+- [x] Implement periodic polling/API call.
+
+
+### TODO Lab2:
+- [x] Add the two buttons: Force merge and Force reject.
+- [x] Add the "close PR" API method.
+- [x] implement force reject first since that seems easier, just a PATCH request.
+- [x] Implement the house_config data class and conversion between types json - kotlin and base 64encoding
+- [x] Implement Force Merge as a second functionality, this is a PUT request because we will update and replace the house_config file's contents.
+- [x] add error catching so that the app doesnt crash: HTTP exceptions (403, 422), general network connection exception.
+- [x] Test the whole thing.
+- [x] Pet that dawg.
+
 
 
 #### MVVM = Model – View – ViewModel
@@ -89,12 +124,4 @@ Compose UI → displays that state
 And through this, find the total score of a comment. Turn it into a percentage value to decide the suspicousness
 level of the comment.
 
-### TODO:
-- [x] Make simple android screen with green bg.
-- [x] Have states: normal and alert. Only use Koltin.
-- [x] Add ViewModel. 
-- [x] Build the AI deception detector with pure kotlin code as instrucred.
-- [x] Add Retrofit for github communications.
-- [x] Get oepn PR comments.
-- [x] Connect things (?)
-- [x] Implement periodic polling/API call.
+.
