@@ -1,5 +1,6 @@
 package com.example.lab1
 
+import com.example.lab1.data.GitHubFileResponse
 import retrofit2.http.Body
 import retrofit2.http.GET
 import retrofit2.http.PATCH
@@ -29,4 +30,6 @@ interface GithubAPI {
     @PATCH("repos/{owner}/{repository}/pulls/{pull_number}")
     suspend fun closePullRequest(@Path("owner") owner: String, @Path("repository") repository: String,@Path("pull_number") pullNumber: Int, @Body request: ClosePROutgoingRequest): PullRequest
 
+    @GET("repos/{owner}/{repository}/contents/{path}")
+    suspend fun getHouseConfig(@Path("owner") owner: String,@Path("repository") repository: String,@Path("path") path: String): GitHubFileResponse
 }

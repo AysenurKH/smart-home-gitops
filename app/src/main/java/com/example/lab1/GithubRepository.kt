@@ -1,5 +1,6 @@
 package com.example.lab1
 import com.example.lab1.GithubAPIService
+import com.example.lab1.data.GitHubFileResponse
 
 /*
     The whole ppoint of adding this class is to ensure MVVC design...
@@ -27,6 +28,10 @@ class GithubRepository {
 
     suspend fun closePullRequest(owner: String, repository: String, pullRequestNumber: Int) : PullRequest {
         return githubAPI.closePullRequest(owner, repository, pullRequestNumber, ClosePROutgoingRequest(state = "closed"))
+    }
+
+    suspend fun getHouseConfig(owner: String,repository: String): GitHubFileResponse {
+        return githubAPI.getHouseConfig(owner,repository,"house_config.json");
     }
 
 }

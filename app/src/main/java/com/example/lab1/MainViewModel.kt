@@ -11,6 +11,7 @@ import com.example.lab1.SuspiciousTextDetector
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.withContext
+import android.util.Base64
 
 /*
     ViewModel comes from Android's lifecycle library.
@@ -148,10 +149,6 @@ class MainViewModel : ViewModel() {
     }
 
 
-    fun onForceMerge() {
-        println("Force Merge requested")
-    }
-
     fun onForceReject() {
         println("Force Reject requested")
 
@@ -196,5 +193,34 @@ class MainViewModel : ViewModel() {
 
 
         }
+    }
+
+    fun onForceMerge() {
+        val pullRequestNumber = _stateOfTheSystem.value.pullRequestNumber;
+
+        if (pullRequestNumber == null) {
+            println("No pull request to merge")
+            return;
+        }
+
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                val fileResponse = repository.getHouseConfig(
+                    owner = "AysenurKH",
+                    repository = "smart-home-gitops"
+                )
+
+
+                println("File name: ${fileResponse.name}")
+                println("File path: ${fileResponse.path}")
+                println("File SHA: ${fileResponse.sha}")
+                println("Encoding: ${fileResponse.encoding}")
+                println("Base64 content: ${fileResponse.content}")
+
+            } catch (error: Exception) {
+                println("Force Merge failed: ${error.message}");
+            }
+        }
+        println("Force Merge requested");
     }
 }
