@@ -216,19 +216,32 @@ class MainViewModel : ViewModel() {
                     Apparently the github response that we get when retrieving the house_config file is not a JSON response but
                     it is a base64. Therefore we need to "decode" it. And this is how it's done.
 
-                    So what happens is that we get a Base64 response, we convert it into JSON here and then we convert it into
-                    a Kotlin object.
+
+                    we get a Base64 object from Github then convert it to JSON and then convert it to KOTLIN object.
+                    Later we change something (temperature and "last updated by") and convert that into JSON again to be
+                    able to send it back as a response body.
                  */
-                val decodedContent = Base64.decode(
+                val decodedContentFromGithub = Base64.decode(
                     fileResponse.content,
                     Base64.DEFAULT);
 
-                val jsonText = String(decodedContent, Charsets.UTF_8)
+                val jsonTextFromGithub = String(decodedContentFromGithub, Charsets.UTF_8)
 
                 // Gson().fromJson() takes a JSON text and turns it into a HouseConfig type of Kotlin object.
-                val houseConfig = Gson().fromJson(jsonText,HouseConfig::class.java);
+                val houseConfigFromGithub = Gson().fromJson(jsonTextFromGithub,HouseConfig::class.java);
 
-                println("Decoded JSON: $jsonText")
+                //This is still a kotlin object, we will need to convert it back to JSON to be able to send
+                // it to github as a request body.
+                val updatedHouseConfigFromGithub = houseConfigFromGithub.copy(
+                    target_temperature = 17.0,
+                    last_updated_by = "Android-Operator");
+
+                val updatedJsonText = Gson().toJson(updatedHouseConfigFromGithub);
+                println("Updated JSON: $updatedJsonText");
+
+
+
+                println("Decoded JSON: $jsonTextFromGithub")
                 println("File name: ${fileResponse.name}")
                 println("File path: ${fileResponse.path}")
                 println("File SHA: ${fileResponse.sha}")
