@@ -217,9 +217,11 @@ class MainViewModel : ViewModel() {
                     it is a base64. Therefore we need to "decode" it. And this is how it's done.
 
 
-                    we get a Base64 object from Github then convert it to JSON and then convert it to KOTLIN object.
-                    Later we change something (temperature and "last updated by") and convert that into JSON again to be
-                    able to send it back as a response body.
+                    we get a Base64 file (house_config) from Github then convert it to JSON and then convert it to KOTLIN object.
+                    Later we change something (temperature and "last updated by") while it is in Kotlin object type,
+                    and convert that into JSON again to be able to send it back as a response body. Github also still expects
+                    the house_config file's contents to be of Base64 encoded, so we also gotta do that before we can send it as
+                    a request.
                  */
                 val decodedContentFromGithub = Base64.decode(
                     fileResponse.content,
@@ -239,7 +241,12 @@ class MainViewModel : ViewModel() {
                 val updatedJsonText = Gson().toJson(updatedHouseConfigFromGithub);
                 println("Updated JSON: $updatedJsonText");
 
+                //encoding the file back into base64 format
+                val updatedContent = Base64.encodeToString(
+                    updatedJsonText.toByteArray(Charsets.UTF_8),
+                    Base64.NO_WRAP);
 
+                println("Updated Base64 content: $updatedContent");
 
                 println("Decoded JSON: $jsonTextFromGithub")
                 println("File name: ${fileResponse.name}")
