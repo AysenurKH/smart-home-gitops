@@ -180,6 +180,18 @@ class MainViewModel : ViewModel() {
 
             }catch (Error: Exception){
                 println("ForceReject failed: ${Error.message}")
+
+
+                /*
+                    .value is a property, gives us the current state.
+
+                    Our current stateOfTheSystem has many properties like isSafe, suspiciousnessScore,
+                    textFromComment, error message etc.
+                    The method .copy(variable) says: Keep all the other properties the same, but change
+                    this "variable" property. So in this case, we are setting the error message in the stateOfTheSystem.
+                 */
+                _stateOfTheSystem.value = _stateOfTheSystem.value.copy(
+                    errorMessage = "Force Reject failed: ${Error.message}");
             }
 
 

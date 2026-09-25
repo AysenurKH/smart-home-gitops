@@ -57,6 +57,13 @@ fun MainScreen(modifier : Modifier, viewModel: MainViewModel = viewModel()) {
                 textFromComment = stateOfTheSystem.textFromComment,
                 onForceMerge = {viewModel.onForceMerge()}, onForceReject = {viewModel.onForceReject()})
         }
+
+        /*
+            variable?.let {code} means: if variable is not null, run this code.
+         */
+        stateOfTheSystem.errorMessage?.let { errorMessage ->
+            Text(errorMessage)
+        }
     }
 
 }
