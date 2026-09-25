@@ -125,3 +125,5 @@ And through this, find the total score of a comment. Turn it into a percentage v
 level of the comment.
 
 .
+     Adding a little comment, so there's a diff between lab2 and main so we can have an open PR for demonstrationne.
+.
