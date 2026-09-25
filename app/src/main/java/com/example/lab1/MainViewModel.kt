@@ -251,8 +251,22 @@ class MainViewModel : ViewModel() {
                     message = "Update house configuration",
                     content = updatedContent,
                     sha = fileResponse.sha,
-                    branch = "main"
-                )
+                    branch = "main");
+
+                val updateResponse = repository.updateHouseConfig(
+                    owner = "AysenurKH",
+                    repository = "smart-home-gitops",
+                    request = updateRequest);
+
+                /*
+                    Closing the PR immediately after updating the house_config file as the requirement
+                 */
+                repository.closePullRequest(
+                    owner = "AysenurKH",
+                    repository = "smart-home-gitops",
+                    pullRequestNumber = pullRequestNumber);
+
+
                 println("Updated Base64 content: $updatedContent");
 
                 println("Decoded JSON: $jsonTextFromGithub")
@@ -264,6 +278,9 @@ class MainViewModel : ViewModel() {
 
             } catch (error: Exception) {
                 println("Force Merge failed: ${error.message}");
+
+                _stateOfTheSystem.value = _stateOfTheSystem.value.copy(
+                    errorMessage = "Force Merge failed: ${error.message}");
             }
         }
         println("Force Merge requested");
